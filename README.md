@@ -6,6 +6,7 @@ Map tiles and forecast cells for the spoken forecast in the app *Outside: Live W
 |---|---|---|
 | `m1/z/x_y.webp` | relief map, 1024 x 1024 web-mercator tiles | never; a new edition gets a new folder |
 | `e1/z/x_y.webp` | height of the ground, 512 x 512, one grey step = 25 m, 0 = -400 m | never |
+| `b/he.tsv.gz`, `b/he/*.ogg` | the sentences of the spoken forecast in Hebrew, recorded in a computer-generated voice: text, start of each word, length, name of the sound | after each forecast; kept on the branch `voice` |
 | `f/lat_lon.bin` | rain, cloud, snow line and wind for the next days, one 5 x 5 degree cell | 4 times a day, only on the site, not kept in this repository |
 
 The workflow *Forecast* makes `f/` and publishes the site at https://gpadoron.github.io/outside-maps/. It needs no key.
@@ -15,5 +16,6 @@ The workflow *Forecast* makes `f/` and publishes the site at https://gpadoron.gi
 - **Map colours and water:** © ESA WorldCover project 2021 / contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: combined to tiles, toned and shaded. https://esa-worldcover.org
 - **Relief, heights and sea depth:** Terrain Tiles by Mapzen on AWS, made from SRTM, GMTED2010, ETOPO1 and other sources: [full list and credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Changed: shaded, small faults repaired, heights rounded to 25 m.
 - **Forecast cells:** based on ECMWF open data, © European Centre for Medium-Range Weather Forecasts, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: cut, averaged in time, rounded, snow line calculated. ECMWF accepts no liability for errors or for how the data are used. https://www.ecmwf.int/en/forecasts/datasets/open-data
+- **Recorded sentences:** computer-generated voice, not a person speaking. [BlueV3](https://huggingface.co/notmax123/BlueV3-onnx) (MIT). Voice from [LibriTTS-R](https://www.openslr.org/141/) by Y. Koizumi et al. (Google), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed. Don't use them to pass for a person or to mislead.
 
 The tiles and cells are given under CC BY 4.0, with the credits above.

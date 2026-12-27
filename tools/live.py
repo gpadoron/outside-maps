@@ -1,7 +1,7 @@
-"""After publishing: fetches every map, height and forecast file from the public address, as a phone would, and compares it with what was sent.   python tools/live.py <site folder> <address>"""
+"""After publishing: fetches every map, height, forecast and sound file from the public address, as a phone would, and compares it with what was sent.   python tools/live.py <site folder> <address>"""
 import sys,os,glob,time,hashlib,urllib.request,urllib.error
 from concurrent.futures import ThreadPoolExecutor
-S,B=sys.argv[1],sys.argv[2].rstrip('/'); F=sorted(os.path.relpath(f,S) for d in ('m1','e1','f') for f in glob.glob(f'{S}/{d}/**/*.*',recursive=True)); h=lambda b:hashlib.sha256(b).hexdigest()
+S,B=sys.argv[1],sys.argv[2].rstrip('/'); F=sorted(os.path.relpath(f,S) for d in ('m1','e1','f','b') for f in glob.glob(f'{S}/{d}/**/*.*',recursive=True)); h=lambda b:hashlib.sha256(b).hexdigest()
 def get(p):
     try:
         with urllib.request.urlopen(urllib.request.Request(f'{B}/{p}',headers={'User-Agent':'Outside'}),timeout=30) as r: return r.status,r.headers.get('content-type'),r.headers.get('cache-control'),r.read()

@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: "23 2,8,14,20 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [voice]          # new recorded sentences are on the branch 'voice'
 permissions:
   contents: read
   pages: write
@@ -37,6 +39,9 @@ jobs:
           cp -r m1 e1 site/
           cp README.md site/
           python tools/check.py site "$CELLS"
+      - name: Recorded sentences
+        run: |
+          if git fetch -q --depth 1 origin voice; then mkdir said && git archive FETCH_HEAD b | tar x -C said && python tools/recordings.py said site; else echo "no recordings yet"; fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
