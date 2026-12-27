@@ -17,7 +17,7 @@ env:
 jobs:
   forecast:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.page.outputs.page_url }}
@@ -42,3 +42,5 @@ jobs:
           path: site
       - id: page
         uses: actions/deploy-pages@v5
+      - name: Look at the public address
+        run: python tools/live.py site "${{ steps.page.outputs.page_url }}"
