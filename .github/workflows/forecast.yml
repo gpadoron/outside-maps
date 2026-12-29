@@ -9,4 +9,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
-      - run: python3 tools/look.py
+      - run: python3 tools/due.py https://gpadoron.github.io/outside-maps
