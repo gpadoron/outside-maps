@@ -1,9 +1,9 @@
-# Makes the forecast cells for Israel from the newest ECMWF open data and puts them on the site, together with the map tiles in this repository.
+# Makes the forecast cells of the whole world from the newest ECMWF open data and puts them on the site, together with the map tiles in this repository.
 # The cells are never committed, so the history doesn't grow. When a step fails, the last good version stays on the air.
 name: Forecast
 on:
   schedule:
-    - cron: "23 2,8,14,20 * * *"
+    - cron: "11,41 * * * *"      # GitHub starts these late or drops them: asked for often, and the job "due" ends it in seconds when there is no newer model run
   workflow_dispatch:
   repository_dispatch:
     types: [voice]          # new recorded sentences are on the branch 'voice'
@@ -11,13 +11,24 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
-env:
-  CELLS: "25_25,25_30,25_35,25_40,30_25,30_30,30_35,30_40,35_25,35_30,35_35,35_40"
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.look.outputs.due }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools
+      - id: look
+        run: if [ "$GITHUB_EVENT_NAME" = schedule ]; then python3 tools/due.py https://gpadoron.github.io/outside-maps >> "$GITHUB_OUTPUT"; else echo "due=yes" >> "$GITHUB_OUTPUT"; fi
   forecast:
+    needs: due
+    if: needs.due.outputs.due == 'yes'
+    concurrency:                # only publishing waits in line: a quick look must not push a waiting publish of new recordings out of it
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
@@ -33,12 +44,12 @@ jobs:
       - name: Forecast cells
         run: |
           mkdir site
-          for i in 1 2 3; do python tools/cells.py site/f --cells "$CELLS" && break; echo "again"; sleep 60; done
+          for i in 1 2 3; do python tools/cells.py site/f --all && break; echo "again"; sleep 60; done
       - name: Check
         run: |
-          cp -r m1 e1 site/
+          mv m1 e1 site/
           cp README.md site/
-          python tools/check.py site "$CELLS"
+          python tools/check.py site
       - name: Recorded sentences
         run: |
           if git fetch -q --depth 1 origin voice; then mkdir said && git archive FETCH_HEAD b | tar x -C said && python tools/recordings.py said site; else echo "no recordings yet"; fi
